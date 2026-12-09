@@ -24,8 +24,8 @@ julia> chd["elephant"]
 [docs-dev-img]: https://img.shields.io/badge/docs-dev-blue.svg
 [docs-dev-url]: http://kyungminlee.org/MinimalPerfectHash.jl/dev
 
-[githubaction-img]: https://github.com/kyungminlee/MinimalPerfectHash.jl/workflows/Build/badge.svg
-[githubaction-url]: https://github.com/kyungminlee/MinimalPerfectHash.jl/actions?query=workflow%3ABuild
+[githubaction-img]: https://github.com/kyungminlee/MinimalPerfectHash.jl/actions/workflows/CI.yml/badge.svg?branch=main
+[githubaction-url]: https://github.com/kyungminlee/MinimalPerfectHash.jl/actions/workflows/CI.yml
 
 [codecov-img]: https://codecov.io/gh/kyungminlee/MinimalPerfectHash.jl/branch/main/graph/badge.svg
 [codecov-url]: https://codecov.io/gh/kyungminlee/MinimalPerfectHash.jl

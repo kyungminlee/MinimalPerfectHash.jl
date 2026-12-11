@@ -4,7 +4,7 @@ makedocs(;
     modules=[MinimalPerfectHash],
     doctest=true,
     sitename="MinimalPerfectHash.jl",
-    format=Documenter.HTML(),
+    format=Documenter.HTML(prettyurls=!("local" in ARGS)),
     authors="Kyungmin Lee",
     checkdocs=:all,
     pages=[
@@ -12,7 +12,9 @@ makedocs(;
     ],
 )
 
-deploydocs(;
-    repo="github.com/kyungminlee/MinimalPerfectHash.jl",
-    devbranch="main",
-)
+if !("local" in ARGS)
+    deploydocs(;
+        repo="github.com/kyungminlee/MinimalPerfectHash.jl.git",
+        devbranch="main",
+    )
+end

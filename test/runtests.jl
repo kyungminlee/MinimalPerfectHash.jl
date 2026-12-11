@@ -31,11 +31,47 @@ using Random
         chd2 = copy(chd)
         @test chd2 !== chd
         @test chd2 == chd
+        @test chd2 isa MinimalPerfectHash.CHD{String, String}
+        @test chd2.keys !== chd.keys
+        @test chd2["Hello"] == "World"
     end
 
     @testset "Exceptions" begin
         @test_throws ArgumentError MinimalPerfectHash.CHD(1=>2, 1=>3)
         @test_throws ArgumentError MinimalPerfectHash.CHD([1,2,3])
+        @test_throws ArgumentError MinimalPerfectHash.CHD(1=>2; gamma=0.5)
+        # keyword arguments are forwarded by the single-pair constructor
+        @test_throws ArgumentError MinimalPerfectHash.CHD{Int, Int}(1=>2; gamma=0.5)
+    end
+
+    @testset "Lookup" begin
+        chd = MinimalPerfectHash.CHD("a"=>1, "b"=>2, "c"=>3)
+        # missing key
+        err = try chd["zz"]; catch e; e; end
+        @test err isa KeyError
+        @test err.key == "zz"
+        @test get(chd, "zz", :default) == :default
+        @test getkey(chd, "zz", :default) == :default
+        @test !haskey(chd, "zz")
+        # key of a type other than the key type
+        @test_throws KeyError chd[1]
+        @test get(chd, 1, :default) == :default
+        @test getkey(chd, 1, :default) == :default
+        @test !haskey(chd, 1)
+        @test !(1 in keys(chd))
+        sub = SubString("xb", 2, 2)
+        @test chd[sub] == 2
+        @test get(chd, sub, 0) == 2
+        @test getkey(chd, sub, nothing) === "b"
+        @test haskey(chd, sub)
+        @test sub in keys(chd)
+        # keys are compared with isequal, as in Dict
+        chdf = MinimalPerfectHash.CHD(1.0=>1, NaN=>2, 0.0=>3)
+        @test chdf[NaN] == 2
+        @test haskey(chdf, NaN)
+        @test chdf[1] == 1
+        @test !haskey(chdf, -0.0)
+        @test_throws KeyError chdf[-0.0]
     end
 
     for K in [Int, UInt8, UInt64, Float64]

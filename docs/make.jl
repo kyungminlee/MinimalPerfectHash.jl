@@ -6,7 +6,6 @@ makedocs(;
     sitename="MinimalPerfectHash.jl",
     format=Documenter.HTML(),
     authors="Kyungmin Lee",
-    warnonly=[:missing_docs],
     checkdocs=:all,
     pages=[
         "Home" => "index.md",

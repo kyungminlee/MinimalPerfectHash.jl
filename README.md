@@ -4,13 +4,22 @@
 |:-----------------:|:----------------:|:-----------------:|
 | [![**STABLE**][docs-stable-img]][docs-stable-url] [![**DEV**][docs-dev-img]][docs-dev-url] | [![Build][githubaction-img]][githubaction-url] | [![Code Coverage][codecov-img]][codecov-url] |
 
+## Installation
+
+The package is registered in [KyungminLeeRegistry](https://github.com/kyungminlee/KyungminLeeRegistry.jl).
+
+```julia-repl
+pkg> registry add https://github.com/kyungminlee/KyungminLeeRegistry.jl.git
+pkg> add MinimalPerfectHash
+```
+
 ## Usage
 
 ```julia-repl
 julia> using MinimalPerfectHash
 
 julia> chd = CHD("elephant"=>10, "giraffe"=>17)
-CHD{String,Int64} with 2 entries:
+CHD{String, Int64} with 2 entries:
   "elephant" => 10
   "giraffe"  => 17
 

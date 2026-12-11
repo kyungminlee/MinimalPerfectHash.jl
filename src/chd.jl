@@ -1,3 +1,26 @@
+"""
+    CHD{K, V} <: AbstractDict{K, V}
+
+Immutable dictionary with keys of type `K` and values of type `V`, backed by a minimal
+perfect hash function built with the compress, hash, and displace (CHD) algorithm.
+The set of keys is fixed at construction; lookup (`getindex`, `get`, `getkey`, `haskey`),
+`length`, iteration, and `copy` are supported. As for `Dict`, keys are compared with `isequal`.
+
+See the constructor `CHD{K, V}(iter; kwargs...)` for how to build one.
+
+# Examples
+```jldoctest
+julia> using MinimalPerfectHash
+
+julia> chd = CHD("elephant" => 10, "giraffe" => 17);
+
+julia> chd["elephant"]
+10
+
+julia> get(chd, "lion", 0)
+0
+```
+"""
 struct CHD{K, V}<:AbstractDict{K, V}
     slots::Vector{UInt8}
     keys::Vector{K}
@@ -8,11 +31,12 @@ struct CHD{K, V}<:AbstractDict{K, V}
 end
 
 """
-    chd_keyindex(chd::CHD{K, V}, key::K)
+    chd_keyindex(chd::CHD, key)
 
 Get the index of the `key` in `chd`. Returns -1 if not found.
+Keys are compared with `isequal`.
 """
-function chd_keyindex(c ::CHD{K, V}, key ::K) ::Int where {K, V}
+function chd_keyindex(c ::CHD{K, V}, key) ::Int where {K, V}
     r0 = c.r[1]
     h = hash(key) ⊻ r0
     i = h % UInt64(length(c.indices))
@@ -24,14 +48,14 @@ function chd_keyindex(c ::CHD{K, V}, key ::K) ::Int where {K, V}
     ti = (h ⊻ r) % UInt64(length(c.keys))
 
     @inbounds (c.slots[ti+1] == 0x0) && return -1
-    @inbounds (c.keys[ti+1] != key) && return -1
+    @inbounds isequal(c.keys[ti+1], key) || return -1
 
     return ti+1
 end
 
 @inline function Base.getindex(c ::CHD{K, V}, key) where {K, V}
-    ti = chd_keyindex(c, K(key))
-    ti <= 0 && throw(KeyError("key $key not found"))
+    ti = chd_keyindex(c, key)
+    ti <= 0 && throw(KeyError(key))
     @inbounds return c.vals[ti]
 end
 
@@ -49,7 +73,7 @@ end
 end
 
 @inline function Base.in(k, keys ::Base.KeySet{K, CHD{K,V}}) where {K, V}
-    ti = chd_keyindex(keys.dict, K(k))
+    ti = chd_keyindex(keys.dict, k)
     return ti > 0
 end
 
